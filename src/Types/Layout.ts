@@ -6,6 +6,7 @@ export interface NavItem {
   icon?: ReactNode;
   badge?: string | number;
   pro?: boolean;
+  isCategory?: boolean;
   children?: NavItem[];
 }
 

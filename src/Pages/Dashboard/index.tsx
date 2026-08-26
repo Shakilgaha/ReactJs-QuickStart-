@@ -1,122 +1,292 @@
-import React, { useEffect } from "react";
-import { useAppDispatch, useAppSelector } from "../../Store/hooks";
+import React, { useEffect, useState } from "react";
+import { useAppDispatch } from "../../Store/hooks";
 import { setHeaderTitle } from "../../Store/Slices/ThemeSlice";
-import { increment, decrement } from "../../Store/Slices/ExampleSlice";
-import { PeopleRounded, AttachMoneyRounded, HotelRounded, TrendingUpRounded, AddRounded, RemoveRounded } from "@mui/icons-material";
-import { Link } from "react-router-dom";
-import { ROUTES } from "../../Constants";
+import {
+  MoreVertRounded,
+  FilterListRounded,
+  TrendingUpRounded,
+  TrendingDownRounded,
+  InsertChartOutlinedRounded,
+} from "@mui/icons-material";
 
 const Dashboard: React.FC = () => {
   const dispatch = useAppDispatch();
-  const { user } = useAppSelector((state) => state.auth);
-  const { counter, items } = useAppSelector((state) => state.example);
-  const { theme } = useAppSelector((state) => state.theme);
+  const [timeframe, setTimeframe] = useState<"Weekly" | "Monthly" | "Yearly">("Weekly");
+  const [productTab, setProductTab] = useState<"Daily Sales" | "Online Sales" | "New Users">("Daily Sales");
 
   useEffect(() => {
-    dispatch(setHeaderTitle("Dashboard Overview"));
+    dispatch(setHeaderTitle("Overview"));
   }, [dispatch]);
-
-  const stats = [
-    { label: "Total Bookings", value: "128", change: "+14%", icon: <HotelRounded className="text-primary-600 dark:text-primary-400" /> },
-    { label: "Monthly Revenue", value: "₹2,45,000", change: "+22%", icon: <AttachMoneyRounded className="text-emerald-600 dark:text-emerald-400" /> },
-    { label: "Active Tenants", value: "96", change: "+8%", icon: <PeopleRounded className="text-cyan-600 dark:text-cyan-400" /> },
-    { label: "Occupancy Rate", value: "92%", change: "+5%", icon: <TrendingUpRounded className="text-indigo-600 dark:text-indigo-400" /> },
-  ];
 
   return (
     <div className="space-y-6">
-      {/* Welcome Hero Banner */}
-      <div className="card bg-gradient-to-r from-[var(--color-primary-600)] to-[var(--color-secondary-600)] text-white border-0 shadow-lg p-8 relative overflow-hidden">
-        <div className="relative z-10">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
-            Welcome back, {user?.name || "Owner"}! 👋
-          </h2>
-          <p className="mt-2 text-white/90 max-w-xl text-sm sm:text-base">
-            This is your production-ready boilerplate with pre-configured Redux Store, React Query, dynamic CSS Variables, and Tailwind CSS.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link to={ROUTES.EXAMPLES} className="btn bg-white text-[var(--color-primary-700)] font-semibold hover:bg-slate-100 shadow-sm">
-              Explore CRUD & UI Demo
-            </Link>
-            <Link to={ROUTES.PROFILE} className="btn border border-white/40 text-white hover:bg-white/10">
-              View Profile
-            </Link>
+      {/* Overview Top Action Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <h2 className="text-xl sm:text-2xl font-bold text-[var(--text-main)] tracking-tight">
+          Overview
+        </h2>
+
+        <div className="flex items-center gap-3 self-start sm:self-auto">
+          {/* Timeframe selector pills */}
+          <div className="inline-flex items-center p-1 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] text-xs font-medium shadow-xs">
+            {(["Weekly", "Monthly", "Yearly"] as const).map((period) => (
+              <button
+                key={period}
+                onClick={() => setTimeframe(period)}
+                className={`px-3 py-1.5 rounded-lg transition-all ${
+                  timeframe === period
+                    ? "bg-[var(--color-neutral-100)] text-[var(--text-main)] font-semibold shadow-xs"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
+                }`}
+              >
+                {period}
+              </button>
+            ))}
           </div>
+
+          {/* Filter button */}
+          <button className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] text-xs font-medium text-[var(--text-main)] hover:bg-[var(--color-neutral-100)] transition-colors shadow-xs">
+            <FilterListRounded className="text-sm text-[var(--text-muted)]" />
+            <span>Filter</span>
+          </button>
         </div>
       </div>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {stats.map((stat, idx) => (
-          <div key={idx} className="card flex items-center justify-between p-5 hover:shadow-md transition-shadow">
-            <div>
-              <p className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wider">{stat.label}</p>
-              <h3 className="text-2xl font-bold text-[var(--text-main)] mt-1">{stat.value}</h3>
-              <span className="inline-block mt-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                {stat.change} vs last month
+      {/* Top 4 KPI Metrics Grid / Box */}
+      <div className="card p-0 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl overflow-hidden shadow-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-color)]">
+          {/* Total Revenue */}
+          <div className="p-6 space-y-2">
+            <p className="text-xs font-medium text-[var(--text-muted)]">Total Revenue</p>
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-2xl sm:text-3xl font-extrabold text-[var(--text-main)]">
+                $200,45.87
+              </span>
+              <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400">
+                <TrendingUpRounded className="text-xs" /> +2.5%
               </span>
             </div>
-            <div className="p-3 rounded-xl bg-[var(--color-neutral-100)] dark:bg-[var(--color-neutral-800)] text-2xl">
-              {stat.icon}
+          </div>
+
+          {/* Active Users */}
+          <div className="p-6 space-y-2">
+            <p className="text-xs font-medium text-[var(--text-muted)]">Active Users</p>
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-2xl sm:text-3xl font-extrabold text-[var(--text-main)]">
+                9,528
+              </span>
+              <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400">
+                <TrendingUpRounded className="text-xs" /> +9.5%
+              </span>
             </div>
           </div>
-        ))}
+
+          {/* Customer Lifetime Value */}
+          <div className="p-6 space-y-2">
+            <p className="text-xs font-medium text-[var(--text-muted)]">Customer Lifetime Value</p>
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-2xl sm:text-3xl font-extrabold text-[var(--text-main)]">
+                $849.54
+              </span>
+              <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-500 dark:bg-rose-950/40 dark:text-rose-400">
+                <TrendingDownRounded className="text-xs" /> -1.6%
+              </span>
+            </div>
+          </div>
+
+          {/* Customer Acquisition Cost */}
+          <div className="p-6 space-y-2">
+            <p className="text-xs font-medium text-[var(--text-muted)]">Customer Acquisition Cost</p>
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-2xl sm:text-3xl font-extrabold text-[var(--text-main)]">
+                9,528
+              </span>
+              <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400">
+                <TrendingUpRounded className="text-xs" /> +3.5%
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* Redux State Showcase */}
+      {/* Middle Row: Churn Rate & User Growth Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Counter Example */}
-        <div className="card space-y-4">
-          <div className="flex items-center justify-between">
-            <h4 className="text-lg font-bold text-[var(--text-main)]">Redux Store State Example</h4>
-            <span className="badge badge-primary">Redux Toolkit</span>
+        {/* Churn Rate Card */}
+        <div className="card bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-6 shadow-xs flex flex-col justify-between">
+          <div className="flex items-start justify-between">
+            <div>
+              <h3 className="text-base font-bold text-[var(--text-main)]">Churn Rate</h3>
+              <p className="text-xs text-[var(--text-muted)] mt-0.5">Downgrade to Free plan</p>
+            </div>
+            <button className="text-[var(--text-muted)] hover:text-[var(--text-main)] p-1 rounded-lg">
+              <MoreVertRounded className="text-base" />
+            </button>
           </div>
-          <p className="text-sm text-[var(--text-muted)]">
-            Demonstrating global state dispatching and selector subscriptions.
-          </p>
-          <div className="flex items-center gap-4 pt-2">
-            <button
-              onClick={() => dispatch(decrement())}
-              className="btn btn-outline p-2.5 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30"
-              title="Decrement"
-            >
-              <RemoveRounded />
-            </button>
-            <span className="text-3xl font-extrabold text-[var(--color-primary-600)] px-4">
-              {counter}
-            </span>
-            <button
-              onClick={() => dispatch(increment())}
-              className="btn btn-outline p-2.5 rounded-xl text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
-              title="Increment"
-            >
-              <AddRounded />
-            </button>
+
+          <div className="mt-6 flex items-end justify-between gap-4">
+            <div>
+              <span className="text-2xl font-extrabold text-[var(--text-main)]">4.26%</span>
+              <p className="text-xs text-rose-500 font-medium mt-1">0.31% than last Week</p>
+            </div>
+
+            {/* Sparkline / Chart placeholder box */}
+            <div className="w-48 h-16 rounded-xl bg-[var(--color-neutral-50)] border border-[var(--border-color)] flex items-center justify-center relative overflow-hidden">
+              <svg className="absolute inset-0 w-full h-full opacity-40 text-rose-400" viewBox="0 0 100 40" preserveAspectRatio="none">
+                <path d="M0 30 Q 25 10, 50 25 T 100 15" fill="none" stroke="currentColor" strokeWidth="2" />
+              </svg>
+              <span className="text-xs font-semibold text-[var(--text-muted)] z-10 bg-[var(--bg-card)]/80 px-2 py-0.5 rounded border border-[var(--border-color)]">
+                Charts Here
+              </span>
+            </div>
           </div>
         </div>
 
-        {/* CSS Theme Showcase */}
-        <div className="card space-y-4">
-          <div className="flex items-center justify-between">
-            <h4 className="text-lg font-bold text-[var(--text-main)]">Theme & CSS System</h4>
-            <span className="badge badge-success">Tailwind + CSS Variables</span>
+        {/* User Growth Card */}
+        <div className="card bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-6 shadow-xs flex flex-col justify-between">
+          <div className="flex items-start justify-between">
+            <div>
+              <h3 className="text-base font-bold text-[var(--text-main)]">User Growth</h3>
+              <p className="text-xs text-[var(--text-muted)] mt-0.5">New signups website + mobile</p>
+            </div>
+            <button className="text-[var(--text-muted)] hover:text-[var(--text-main)] p-1 rounded-lg">
+              <MoreVertRounded className="text-base" />
+            </button>
           </div>
-          <p className="text-sm text-[var(--text-muted)]">
-            Active Theme Mode: <strong className="uppercase text-[var(--color-primary-600)]">{theme}</strong>
-          </p>
-          <div className="flex flex-wrap gap-2 pt-2">
-            <span className="px-3 py-1.5 rounded-md text-xs font-semibold bg-[var(--color-primary-500)] text-white">
-              Primary 500
-            </span>
-            <span className="px-3 py-1.5 rounded-md text-xs font-semibold bg-[var(--color-secondary-500)] text-white">
-              Secondary 500
-            </span>
-            <span className="px-3 py-1.5 rounded-md text-xs font-semibold bg-[var(--color-success-500)] text-white">
-              Success 500
-            </span>
-            <span className="px-3 py-1.5 rounded-md text-xs font-semibold bg-[var(--color-danger-500)] text-white">
-              Danger 500
-            </span>
+
+          <div className="mt-6 flex items-end justify-between gap-4">
+            <div>
+              <span className="text-2xl font-extrabold text-[var(--text-main)]">3,768</span>
+              <p className="text-xs text-emerald-600 font-medium mt-1">+1.85% than last Week</p>
+            </div>
+
+            {/* Sparkline / Chart placeholder box */}
+            <div className="w-48 h-16 rounded-xl bg-[var(--color-neutral-50)] border border-[var(--border-color)] flex items-center justify-center relative overflow-hidden">
+              <svg className="absolute inset-0 w-full h-full opacity-40 text-[var(--color-primary)]" viewBox="0 0 100 40" preserveAspectRatio="none">
+                <path d="M0 35 Q 30 20, 60 15 T 100 5" fill="none" stroke="currentColor" strokeWidth="2" />
+              </svg>
+              <span className="text-xs font-semibold text-[var(--text-muted)] z-10 bg-[var(--bg-card)]/80 px-2 py-0.5 rounded border border-[var(--border-color)]">
+                Charts Here
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Grid: Conversion Funnel (2/3) & Product Performance (1/3) */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Conversion Funnel Card */}
+        <div className="lg:col-span-2 card bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-6 shadow-xs flex flex-col justify-between min-h-[380px]">
+          <div>
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-[var(--text-main)]">Conversion Funnel</h3>
+              <button className="text-[var(--text-muted)] hover:text-[var(--text-main)] p-1 rounded-lg">
+                <MoreVertRounded className="text-base" />
+              </button>
+            </div>
+
+            {/* Legend badges */}
+            <div className="flex flex-wrap items-center gap-4 mt-4 text-xs font-medium text-[var(--text-muted)]">
+              <div className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-[var(--color-primary)] inline-block" />
+                <span>Ad Impression</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-indigo-400 inline-block" />
+                <span>Website Session</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-indigo-300 inline-block" />
+                <span>App Download</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-indigo-100 dark:bg-indigo-900 inline-block" />
+                <span>New Users</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Chart Placeholder Box */}
+          <div className="mt-6 flex-1 min-h-[220px] rounded-xl bg-[var(--color-neutral-50)] border border-[var(--border-color)] flex flex-col items-center justify-center relative p-6 group">
+            {/* Visual background simulation bar columns */}
+            <div className="absolute inset-[20px] flex items-end justify-between opacity-20 pointer-events-none px-4">
+              {[60, 80, 75, 90, 45, 65, 85, 70].map((h, i) => (
+                <div key={i} className="w-8 flex flex-col gap-1 items-center">
+                  <div style={{ height: `${h}%` }} className="w-full rounded-t bg-[var(--color-primary)]" />
+                </div>
+              ))}
+            </div>
+
+            {/* Centered Charts Here Box */}
+            <div className="z-10 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl px-6 py-4 shadow-sm flex items-center gap-3 text-center">
+              <InsertChartOutlinedRounded className="text-[var(--color-primary)] text-2xl" />
+              <div>
+                <p className="text-sm font-bold text-[var(--text-main)]">Charts Here</p>
+                <p className="text-xs text-[var(--text-muted)]">Conversion Funnel Visual Container</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Product Performance Card */}
+        <div className="card bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-6 shadow-xs flex flex-col justify-between min-h-[380px]">
+          <div>
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-[var(--text-main)]">Product Performance</h3>
+              <button className="text-[var(--text-muted)] hover:text-[var(--text-main)] p-1 rounded-lg">
+                <MoreVertRounded className="text-base" />
+              </button>
+            </div>
+
+            {/* Product Performance Tabs */}
+            <div className="inline-flex items-center p-1 rounded-xl bg-[var(--color-neutral-50)] border border-[var(--border-color)] text-xs font-medium mt-4 w-full justify-between">
+              {(["Daily Sales", "Online Sales", "New Users"] as const).map((tab) => (
+                <button
+                  key={tab}
+                  onClick={() => setProductTab(tab)}
+                  className={`px-2.5 py-1.5 rounded-lg transition-all text-center text-[11px] ${
+                    productTab === tab
+                      ? "bg-[var(--bg-card)] text-[var(--text-main)] font-semibold shadow-xs"
+                      : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
+                  }`}
+                >
+                  {tab}
+                </button>
+              ))}
+            </div>
+
+            {/* Stats row */}
+            <div className="grid grid-cols-2 gap-4 mt-5 pt-4 border-t border-[var(--border-color)]">
+              <div>
+                <p className="text-[11px] text-[var(--text-muted)]">Digital Product</p>
+                <p className="text-base font-bold text-[var(--text-main)] mt-0.5 flex items-center gap-1">
+                  <span className="text-emerald-500 text-xs">↑</span> 790
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] text-[var(--text-muted)]">Physical Product</p>
+                <p className="text-base font-bold text-[var(--text-main)] mt-0.5 flex items-center gap-1">
+                  <span className="text-rose-500 text-xs">↓</span> 572
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-4 pt-3 border-t border-[var(--border-color)] flex items-center justify-between">
+              <div>
+                <p className="text-[11px] text-[var(--text-muted)]">Average Daily Sales</p>
+                <p className="text-lg font-extrabold text-[var(--text-main)]">$2,950</p>
+              </div>
+              <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full">
+                +0.52%
+              </span>
+            </div>
+          </div>
+
+          {/* Bar Chart Placeholder Box */}
+          <div className="mt-5 h-36 rounded-xl bg-[var(--color-neutral-50)] border border-[var(--border-color)] flex items-center justify-center relative overflow-hidden p-4">
+            <div className="z-10 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl px-4 py-2.5 shadow-sm flex items-center gap-2 text-center">
+              <InsertChartOutlinedRounded className="text-[var(--color-primary)] text-xl" />
+              <span className="text-xs font-bold text-[var(--text-main)]">Charts Here</span>
+            </div>
           </div>
         </div>
       </div>
